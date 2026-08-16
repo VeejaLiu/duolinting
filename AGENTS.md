@@ -6,8 +6,8 @@ about the project.
 ## Project Overview
 
 DuolinTing is a front-end/back-end separated intensive-listening product.
-It is an npm-workspaces monorepo named `duolinting`, with four deployable
-applications and five shared packages:
+It is an npm-workspaces monorepo named `duolinting`, with four product
+applications, one independent official-site application, and five shared packages:
 
 - `backend` (`@duolinting/backend`): unified Node.js backend for catalog,
   exercises, auth, learner progress, feedback, admin content operations, and
@@ -24,6 +24,9 @@ applications and five shared packages:
   `mobile-app/app/`; feature code in `mobile-app/src/`. Its own `AGENTS.md`
   says: read the versioned Expo docs at https://docs.expo.dev/versions/v54.0.0/
   before writing any code — Expo APIs have changed.
+- `official-site` (`duolinting-official-site`): independent vinext product
+  website, kept in this repository but outside npm workspaces. It runs on Node
+  22 and does not depend on backend, database, or shared packages.
 - `packages/domain`: shared domain contracts (auth, catalog, exercises,
   progress types) used by all clients.
 - `packages/shared`: shared domain contracts and system-level constants for
@@ -253,18 +256,6 @@ Database and Admin labels stay precise.
 - Keep `backend`, `web-app`, `admin`, and `mobile-app` as separate projects.
 - Keep learner-facing UI playful; keep Admin professional and operational.
 - Database schema changes belong in explicit SQL under `infra/mysql/migrations`.
-
-## Deployment
-
-- Do not push changes to the server on every edit — only deploy when the user
-  explicitly asks in the current conversation.
-- Production hosts, addresses, credentials, database names, and operational
-  deployment steps are private. Keep them only in the ignored local runbook
-  `temp/deployment-runbook.local.md`; do not copy them into tracked files,
-  commits, logs, or chat output.
-- When deployment is explicitly requested, read that local runbook first and
-  follow its service order. If it is unavailable, stop and ask the project
-  owner instead of inferring production details.
 
 ## Security Considerations
 
