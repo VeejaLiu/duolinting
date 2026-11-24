@@ -20,10 +20,10 @@ export default function PrivacyPage() {
       <article className="site-shell legal-content">
         <p className="eyebrow"><span></span>隐私政策</p>
         <h1>我们只处理提供多邻听所需的数据。</h1>
-        <p className="legal-updated">最后更新：2026-09-28</p>
+        <p className="legal-updated">最后更新：2026-11-24</p>
 
         <h2>运营主体与联系方式</h2>
-        <p>DuolinTing（多邻听）是由 Veeja Liu 作为个人开发者维护的独立开源项目。隐私问题、数据请求和账号问题可以通过 <a href="mailto:contact@hezeyingtao.com">contact@hezeyingtao.com</a> 联系维护者，也可以查看<a href="/support">支持页面</a>中的其他联系方式。</p>
+        <p>DuolinTing（多邻听）由菏泽樱桃软件科技有限公司运营。隐私问题、数据请求和账号问题可以通过 <a href="mailto:contact@hezeyingtao.com">contact@hezeyingtao.com</a> 联系维护者，也可以查看<a href="/support">支持页面</a>中的其他联系方式。</p>
 
         <h2>我们处理哪些数据</h2>
         <ul className="legal-list">

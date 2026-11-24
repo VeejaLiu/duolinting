@@ -20,10 +20,10 @@ export default function EnglishTermsPage() {
       <article className="site-shell legal-content">
         <p className="eyebrow"><span></span>Terms of use</p>
         <h1>Respect content rights, and respect learners.</h1>
-        <p className="legal-updated">Last updated: September 28, 2026</p>
+        <p className="legal-updated">Last updated: November 24, 2026</p>
 
         <h2>Operator and contact</h2>
-        <p>DuolinTing is an independent open-source project maintained by Veeja Liu as an individual developer. For questions about these terms, service use, or content rights, email <a href="mailto:contact@hezeyingtao.com">contact@hezeyingtao.com</a> or visit the <a href="/en/support">support page</a>.</p>
+        <p>DuolinTing is operated by Heze Yingtao Software Technology Co., Ltd. For questions about these terms, service use, or content rights, email <a href="mailto:contact@hezeyingtao.com">contact@hezeyingtao.com</a> or visit the <a href="/en/support">support page</a>.</p>
 
         <h2>Service and accounts</h2>
         <p>DuolinTing provides listening practice with real audio and video, course discovery, learning-progress synchronization, and content-creation tools. You may create or access an account with email, Apple, or Google on supported platforms. Provide accurate information, protect verification codes, provider sign-in methods, and any password you set, and do not share your sign-in credentials.</p>

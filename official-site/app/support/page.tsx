@@ -20,10 +20,10 @@ export default function SupportPage() {
       <article className="site-shell legal-content">
         <p className="eyebrow"><span></span>支持与联系</p>
         <h1>遇到问题，直接联系我们。</h1>
-        <p className="legal-updated">最后更新：2026-08-29</p>
+        <p className="legal-updated">最后更新：2026-11-24</p>
 
         <h2>运营主体</h2>
-        <p>DuolinTing（多邻听）是由 Veeja Liu 作为个人开发者维护的独立开源项目。</p>
+        <p>DuolinTing（多邻听）由菏泽樱桃软件科技有限公司运营。</p>
 
         <h2>主要联系方式</h2>
         <ul className="legal-list">

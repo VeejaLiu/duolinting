@@ -20,10 +20,10 @@ export default function EnglishSupportPage() {
       <article className="site-shell legal-content">
         <p className="eyebrow"><span></span>Support and contact</p>
         <h1>Need help? Contact us directly.</h1>
-        <p className="legal-updated">Last updated: August 29, 2026</p>
+        <p className="legal-updated">Last updated: November 24, 2026</p>
 
         <h2>Operator</h2>
-        <p>DuolinTing is an independent open-source project maintained by Veeja Liu as an individual developer.</p>
+        <p>DuolinTing is operated by Heze Yingtao Software Technology Co., Ltd.</p>
 
         <h2>Contact options</h2>
         <ul className="legal-list">
