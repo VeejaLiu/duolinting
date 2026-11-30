@@ -106,3 +106,36 @@ node scripts/prepare-analytics-ingress.mjs
 The first command validates and prepares DB-IP's country-only MMDB under ignored `temp/geoip`; the publisher checksum applies to the decompressed database. DB-IP attribution is displayed across the analytics workspace when that provider is configured. The second command downloads the current official Cloudflare peer lists and prepares ignored ingress files. The `geo` module's peer include uses an exact filename; the default tracked file trusts no external country header, so an unconfigured deployment still starts. Keep actual proxy ranges, cookie parent domain, paths and deployment steps in the ignored runbook. Source/configuration preparation does not deploy anything.
 
 Real visitor IP restoration and local lookup require the verified private runtime configuration and an ingress switch. Keep trusted country headers disabled if any frontend can be reached through a path that bypasses public-ingress header sanitization. Partial coverage should begin at the actual release time; complete spans still require device, offline, background and outage verification. The project currently has no `expo-updates`; native delivery must use its established release process. Lost historical events and unknown historical countries cannot be recreated by a reporting fix.
+
+
+## IPinfo Lite local database
+
+IPinfo Lite is supported alongside existing DB-IP/GeoIP country databases. It uses
+flat `country_code` fields; set `ANALYTICS_GEO_DB_PROVIDER=ipinfo_lite` explicitly.
+The runtime performs local lookups only and never calls IPinfo with visitor IPs.
+No changes to trusted-proxy or trusted-ingress precedence are required.
+
+1. Obtain an IPinfo token with Lite database download access. Inject `IPINFO_TOKEN`
+   into the download process environment from private configuration, never a CLI
+   argument, frontend variable, tracked file or log.
+2. Run `node scripts/prepare-analytics-ipinfo-db.mjs`. It downloads the fixed HTTPS
+   MMDB endpoint with Bearer authentication and a 60-second timeout, validates its
+   country schema/build timestamp before installation, and atomically replaces
+   `temp/geoip/ipinfo-lite.mmdb`. The prior file is retained as `.mmdb.previous`.
+   Failed downloads or validation leave the active database untouched.
+3. For local development set `ANALYTICS_GEO_DB_PATH` to the absolute local file
+   path. Production uses the existing read-only directory mount and
+   `ANALYTICS_GEO_DB_PATH=/var/lib/duolinting-geoip/ipinfo-lite.mmdb`; configure
+   `ANALYTICS_GEO_DB_PROVIDER=ipinfo_lite`. Activation on production requires an
+   explicitly authorized release following the ignored runbook.
+4. Run the downloader daily from an operator-managed scheduler with the token
+   supplied privately. Serialize updates; retain and monitor scheduler failures.
+   The existing reader reloads validated replacements. Admin shows the dataset's
+   build timestamp, availability and IPinfo attribution. The timestamp describes
+   the dataset, not the last successful download. Restoring `.previous` should
+   also use a same-directory atomic replacement after validation.
+
+Provider documentation: https://ipinfo.io/developers/ipinfo-lite-database
+Public use of Lite data requires IPinfo attribution; the Admin includes it.
+This is country-level network geography, not residence or unique user identity.
+Historical event countries are not rewritten when the provider changes.

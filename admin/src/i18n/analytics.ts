@@ -1134,6 +1134,27 @@ export const analyticsMessages = {
     "Dernier événement observé",
     "Último evento observado",
   ],
+  "analytics.geoAttributionIpinfo": [
+    "IP 地区数据来自 IPinfo；网络位置不代表居住地。",
+    "IP address data powered by IPinfo; network location is not residence.",
+    "ข้อมูลภูมิภาค IP จาก IPinfo ตำแหน่งเครือข่ายไม่ใช่ที่อยู่อาศัย",
+    "IP地域データ提供：IPinfo。接続位置は居住地ではありません。",
+    "Données IP fournies par IPinfo ; la localisation réseau ne représente pas le domicile.",
+    "Datos IP de IPinfo; la ubicación de red no indica residencia.",
+  ],
+  "地区数据库更新于 {{time}}": [
+    "地区数据库更新于 {{time}}", "Geolocation database updated {{time}}",
+    "ฐานข้อมูลภูมิภาคอัปเดตเมื่อ {{time}}", "地域データベース更新日時：{{time}}",
+    "Base de géolocalisation mise à jour le {{time}}", "Base de geolocalización actualizada: {{time}}",
+  ],
+  "analytics.geoDatabaseUnavailable": [
+    "本地地区数据库不可用；仍可使用可信入口提供的地区信息。",
+    "Local geolocation database unavailable; trusted ingress geography may still be used.",
+    "ฐานข้อมูลภูมิภาคในเครื่องไม่พร้อมใช้งาน ยังใช้ข้อมูลจากเกตเวย์ที่เชื่อถือได้ได้",
+    "ローカル地域データベースは利用できません。信頼済み入口の地域情報は使用できます。",
+    "Base locale indisponible ; les données de la passerelle de confiance restent utilisables.",
+    "Base local no disponible; aún pueden usarse datos de la entrada de confianza.",
+  ],
   "analytics.geoAttribution": [
     "IP 地区数据来自 DB-IP；网络位置不代表居住地。",
     "IP geolocation by DB-IP; network location is not residence.",

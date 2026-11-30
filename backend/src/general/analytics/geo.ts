@@ -19,11 +19,29 @@ let lookup:
   | ((ip: string) => { countryCode: string; version: string } | undefined)
   | undefined;
 let databaseState = "not_configured";
+let databaseMetadata: (() => { version: string; updatedAt: string }) | undefined;
+const countryProvider = () => {
+  const provider = process.env.ANALYTICS_GEO_DB_PROVIDER;
+  return provider === "ipinfo_lite" || provider === "dbip_lite" ? provider : "other";
+};
+/** IPinfo uses a flat country_code; DB-IP/GeoIP use country.iso_code.
+ * Keep this conversion explicit so changing providers never silently loses geography.
+ */
+export function countryFromRecord(record: unknown, provider: string): string | undefined {
+  if (!record || typeof record !== "object") return undefined;
+  const data = record as { country_code?: unknown; country?: { iso_code?: unknown } };
+  const code = provider === "ipinfo_lite" ? data.country_code : data.country?.iso_code;
+  return typeof code === "string" && /^[A-Z]{2}$/.test(code) && !["XX", "T1"].includes(code)
+    ? code : undefined;
+}
 /** Only configuration state is exposed to Admin, never paths or proxy addresses. */
 export function geoCollectionStatus() {
   return {
     database: databaseState,
-    provider: process.env.ANALYTICS_GEO_DB_PROVIDER === "dbip_lite" ? "dbip_lite" : "other",
+    provider: countryProvider(),
+    // MMDB build epoch is the dataset timestamp, not the file download time.
+    version: databaseMetadata?.().version ?? null,
+    updatedAt: databaseMetadata?.().updatedAt ?? null,
     trustedProxyConfigured: trustedProxyRanges().length > 0,
     trustedHeaderEnabled: process.env.ANALYTICS_TRUST_GEO_HEADER === "true",
   };
@@ -86,19 +104,19 @@ export async function loadCountryDatabase() {
   databaseState = "unavailable";
   try {
     const { open } = await import("maxmind");
-    const reader = await open<import("maxmind").CountryResponse>(file, {
+    const provider = countryProvider();
+    const reader = await open<Record<string, unknown>>(file, {
       cache: { max: 5000 },
       watchForUpdates: true,
       watchForUpdatesNonPersistent: true,
     });
+    databaseMetadata = () => ({
+      version: String(Math.floor(reader.metadata.buildEpoch.getTime() / 1000)),
+      updatedAt: reader.metadata.buildEpoch.toISOString(),
+    });
     setCountryDatabase((ip) => {
-      const result = reader.get(ip);
-      return result?.country?.iso_code
-        ? {
-            countryCode: result.country.iso_code,
-            version: String(reader.metadata.buildEpoch),
-          }
-        : undefined;
+      const countryCode = countryFromRecord(reader.get(ip), provider);
+      return countryCode ? { countryCode, version: String(Math.floor(reader.metadata.buildEpoch.getTime() / 1000)) } : undefined;
     });
     databaseState = "ready";
   } catch {

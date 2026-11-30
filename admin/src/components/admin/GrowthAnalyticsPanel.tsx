@@ -38,7 +38,7 @@ type Report = {
     warnings: string[];
     trackingStartedAtByMetricAndClient: Row[];
     observedVersions?: Row[];
-    geoCollection?: { provider: string };
+    geoCollection?: { provider: string; database: string; version: string | null; updatedAt: string | null };
   };
   data: Record<string, unknown>;
 };
@@ -313,6 +313,16 @@ export function GrowthAnalyticsPanel({
             </Typography.Paragraph>
             {report.metadata.geoCollection?.provider === "dbip_lite" && (
               <Typography.Link href="https://db-ip.com" target="_blank" rel="noopener noreferrer">{t("analytics.geoAttribution")}</Typography.Link>
+            )}
+            {report.metadata.geoCollection?.provider === "ipinfo_lite" && (
+              <Typography.Link href="https://ipinfo.io" target="_blank" rel="noopener noreferrer">{t("analytics.geoAttributionIpinfo")}</Typography.Link>
+            )}
+            {report.metadata.geoCollection && (
+              <Typography.Text type="secondary">
+                {report.metadata.geoCollection.database === "ready" && report.metadata.geoCollection.updatedAt
+                  ? t("地区数据库更新于 {{time}}", { time: new Date(report.metadata.geoCollection.updatedAt).toLocaleString() })
+                  : t("analytics.geoDatabaseUnavailable")}
+              </Typography.Text>
             )}
             {tab === "overview" && (
               <>
