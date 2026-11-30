@@ -315,6 +315,8 @@ export function CatalogHomeScreen() {
   const router = useRouter()
   const { seriesId: seriesIdParam } = useLocalSearchParams<{ seriesId?: string }>()
   const { data: catalog, isLoading, isError, isFetching, refetch } = useCatalogQuery()
+  const sessionStatus = useAuthStore((state) => state.sessionStatus)
+  const checkingSession = useAuthStore((state) => state.checkingSession)
   const userId = useAuthStore((state) => state.authUser?.id)
   const store = useStudyStore((state) => state.store)
   const activeExerciseId = useStudyStore((state) => state.store.activeExerciseId)
@@ -397,40 +399,32 @@ export function CatalogHomeScreen() {
   // existing auth flow own them instead of keeping an indefinite spinner.
   if (!userId) return <Redirect href="/auth/login" />
 
-  if (!catalog && !isLoading) {
-    return (
-      <SafeScreen>
-        <View className="flex-1 px-4 py-5">
-          <ErrorState message={t('catalog.loadFailed')} onRetry={() => { void refetch() }} retrying={isFetching} />
-        </View>
-      </SafeScreen>
-    )
-  }
-
-  if (!catalog) {
-    return (
-      <SafeScreen>
-        <View className="flex-1 items-center justify-center">
-          <Spinner />
-        </View>
-      </SafeScreen>
-    )
+  const stats = (
+    <HomeStatBar
+      streak={streak}
+      masteredToday={masteredToday}
+      dailyGoal={dailyGoal}
+      onPressStreak={() => setStreakSheetVisible(true)}
+      onPressGoal={() => setGoalSheetVisible(true)}
+    />
+  )
+  const retryCatalog = async () => {
+    if (useAuthStore.getState().sessionStatus === 'local') await useAuthStore.getState().restoreSession()
+    if (useAuthStore.getState().authUser?.id === userId) void refetch()
   }
 
   return (
     <SafeScreen>
       <View className="flex-1 bg-white">
-        <HomeStatBar
-          streak={streak}
-          masteredToday={masteredToday}
-          dailyGoal={dailyGoal}
-          onPressStreak={() => setStreakSheetVisible(true)}
-          onPressGoal={() => setGoalSheetVisible(true)}
-        />
+        {stats}
         {/* 当前系列是课程路径的固定上下文；切换入口不能随着章节列表滚出视野。 */}
         <View className="px-4 pb-2">
-          {isError ? (
-            <ErrorState message={t('recovery.refreshFailed')} onRetry={() => { void refetch() }} retrying={isFetching} />
+          {isError || (!catalog && (!isLoading || sessionStatus === 'local')) ? (
+            <ErrorState
+              message={t(catalog ? 'recovery.refreshFailed' : 'recovery.coursesUnavailable')}
+              onRetry={() => void retryCatalog()}
+              retrying={isFetching || checkingSession}
+            />
           ) : null}
           {selectedSeries ? (
             <SeriesBanner
@@ -442,12 +436,12 @@ export function CatalogHomeScreen() {
               progressUnavailable={!selectedExercises}
               onPress={() => router.push('/series')}
             />
-          ) : (
+          ) : catalog ? (
             <EmptyState
               title={t('catalog.noSeries')}
               description={t('catalog.noSeriesDescription')}
             />
-          )}
+          ) : isLoading && sessionStatus !== 'local' ? <Spinner /> : null}
         </View>
         <View className="relative flex-1">
           <AppScrollView

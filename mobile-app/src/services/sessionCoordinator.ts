@@ -54,13 +54,14 @@ export async function endLearnerSession(owner: string | null, deleted: boolean, 
   await deviceShutdown
   useStudyStore.getState().resetSession()
   useActivityStore.getState().resetSession()
-  if (!owner) return
-  if (deleted) {
-    try {
-      await progressStorage.markAccountForCleanup(owner)
-      await completePendingAccountCleanup()
-    } catch {
-      // The server deletion has already succeeded. The marker is retried at startup.
-    }
+  if (owner && deleted) await removeDeletedLearnerData(owner)
+}
+
+export async function removeDeletedLearnerData(owner: string) {
+  try {
+    await progressStorage.markAccountForCleanup(owner)
+    await completePendingAccountCleanup()
+  } catch {
+    // The server deletion has already succeeded. The marker is retried at startup.
   }
 }

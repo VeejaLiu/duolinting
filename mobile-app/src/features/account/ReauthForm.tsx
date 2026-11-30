@@ -64,7 +64,7 @@ export function ReauthForm({ purpose, onTicket }: { purpose: ReauthPurpose; onTi
     finally { setBusy(false) }
   }
 
-  if (!methods) return <Text className="text-sm text-text-secondary">{error || t('account.restoring')}</Text>
+  if (!methods) return <Text className="text-sm text-text-secondary">{error || t('common.loading')}</Text>
   const expiresSeconds = Math.max(0, Math.ceil((expiresAt - now) / 1000))
   return <View className="gap-3">
     <Text className="text-base font-bold text-text-primary">{t('settings.securitySection')}</Text>

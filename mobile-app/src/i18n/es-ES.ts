@@ -81,7 +81,6 @@ export default {
   "common.retry": "Reintentar",
   "common.loading": "Cargando…",
   "common.error": "No se pudo cargar. Inténtalo de nuevo.",
-  "account.restoring": "Restaurando tu sesión",
   "account.notLoggedIn": "Sin sesión iniciada",
   "account.signedIn": "Sesión iniciada",
   "account.sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión.",

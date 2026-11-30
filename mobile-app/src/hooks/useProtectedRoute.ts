@@ -8,8 +8,7 @@ const returnKeys = ['seriesId', 'stage', 'from', 'utm_source', 'utm_medium', 'ut
 const safeDestination = (pathname: string) =>
   pathname.startsWith('/') && pathname !== '/' && !pathname.startsWith('//') &&
   !pathname.startsWith('/auth') &&
-  !pathname.startsWith('/settings/account/delete') &&
-  !pathname.startsWith('/settings/account/change-password') &&
+  !pathname.startsWith('/settings/account') &&
   !pathname.startsWith('/settings/change-password')
 
 function pendingPath(pathname: string, params: Record<string, unknown>) {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { AppState, Text, View } from 'react-native'
+import { AppState, View } from 'react-native'
 import { SafeScreen } from '@/components/primitives/SafeScreen'
+import { Spinner } from '@/components/foundation/Spinner'
 import { Button } from '@/components/foundation/Button'
 import { useLanguage } from '@/i18n/LanguageProvider'
 import { useAuthStore } from '@/stores/authStore'
@@ -12,16 +13,17 @@ import { useAuthFlow } from './useAuthFlow'
 import { apiClient } from '@/lib/apiClient'
 import type { AuthResponse, OAuthProvider } from '@duolinting/domain'
 import { LinkAccountScreen } from './LinkAccountScreen'
+import { AuthScaffold } from './components/AuthScaffold'
 
 type Step = 'entry' | 'code' | 'password' | 'link'
 type Challenge = { id: number; email: string; expiresAt: number; retryAt: number }
 
 export function LoginScreen() {
   const { t, uiLocale } = useLanguage()
-  const authRecoveryError = useAuthStore((state) => state.authRecoveryError)
+  const sessionStatus = useAuthStore((state) => state.sessionStatus)
+  const checkingSession = useAuthStore((state) => state.checkingSession)
   const authReady = useAuthStore((state) => state.authReady)
   const restoreSession = useAuthStore((state) => state.restoreSession)
-  const abandonSession = useAuthStore((state) => state.logout)
   const applyAuthenticated = useAuthStore((state) => state.applyAuthenticated)
   const social = useAuthFlow()
   const startMutation = useEmailStartMutation()
@@ -125,14 +127,14 @@ export function LoginScreen() {
     } catch { setError(t('authFlow.socialFailed')) }
   }
 
-  if (!authReady) return <SafeScreen><View className="flex-1 items-center justify-center bg-[#f7fbff] px-5"><Text className="text-base text-text-secondary">{t('account.restoring')}</Text></View></SafeScreen>
+  if (!authReady) return <SafeScreen><View className="flex-1 items-center justify-center bg-[#f7fbff] px-5"><Spinner /></View></SafeScreen>
 
-  if (authRecoveryError) return <SafeScreen><View className="flex-1 justify-center bg-[#f7fbff] px-5">
-    <Text className="text-center text-2xl font-black text-text-primary">{t('auth.restoreFailedTitle')}</Text>
-    <Text className="mt-3 text-center text-base text-text-secondary">{t('auth.restoreFailedBody')}</Text>
-    <View className="mt-6"><Button label={t('auth.retryRestore')} onPress={() => void restoreSession()} /></View>
-    <View className="mt-3"><Button label={t('auth.loginAgain')} tone="secondary" onPress={() => void abandonSession()} /></View>
-  </View></SafeScreen>
+  if (sessionStatus === 'unavailable') return (
+    <AuthScaffold title={t('recovery.appUnavailable')}>
+      <Button label={t(checkingSession ? 'common.loading' : 'common.retry')}
+        disabled={checkingSession} onPress={() => void restoreSession()} />
+    </AuthScaffold>
+  )
 
   if (step === 'code' && challenge) return <EmailCodeScreen
     email={challenge.email} code={code} onCodeChange={(value) => { setCode(value); setError('') }}
@@ -156,7 +158,7 @@ export function LoginScreen() {
     busy={busy} error={error}
   />
 
-  return <AuthEntryScreen email={email} onEmailChange={(value) => { setEmail(value); setChallenge(null); setError('') }}
+  return <AuthEntryScreen notice={sessionStatus === 'expired' ? t('recovery.signInToContinue') : undefined} email={email} onEmailChange={(value) => { setEmail(value); setChallenge(null); setError('') }}
     onContinue={() => void startEmail()}
     onPassword={() => { if (validEmail()) { setStep('password'); setError('') } }}
     onSocial={(provider) => void startSocial(provider)} providers={social.providers}

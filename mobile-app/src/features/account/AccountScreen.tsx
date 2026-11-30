@@ -45,6 +45,7 @@ function NavigationRow({ description, icon, title, onPress }: NavigationRowProps
 export function AccountScreen() {
   const router = useRouter()
   const authUser = useAuthStore((state) => state.authUser)
+  const usingLocalProgress = useAuthStore((state) => state.sessionStatus === 'local')
   const accountStatus = useAuthStore((state) => state.accountStatus)
   const { t } = useLanguage()
 
@@ -86,7 +87,7 @@ export function AccountScreen() {
 
             <View className="mt-5 flex-row items-center justify-between border-t border-white/25 pt-4">
               <Text className="flex-1 text-sm font-bold text-on-brand" numberOfLines={1}>
-                {t(accountStatus)}
+                {t(usingLocalProgress ? 'recovery.progressWaiting' : accountStatus)}
               </Text>
               <View className="ml-3 rounded-pill bg-white/20 px-3 py-1.5">
                 <Text className="text-xs font-black text-on-brand">

@@ -37,6 +37,14 @@ export function SettingsScreen() {
       showToast({ title: t('auth.toastErrorTitle'), message: t('settings.logoutFailed'), tone: 'error' })
     } finally { setLeaving(false) }
   }
+  const openAccountSecurity = async () => {
+    if (useAuthStore.getState().sessionStatus === 'local') await useAuthStore.getState().restoreSession()
+    const { sessionStatus } = useAuthStore.getState()
+    if (sessionStatus === 'verified') router.push('/settings/account')
+    else if (sessionStatus === 'local') {
+      showToast({ title: t('settings.accountSecurity'), message: t('recovery.connectAndRetry'), tone: 'error' })
+    }
+  }
   const support = async () => {
     if (!await openExternalLink(SUPPORT_URL)) {
       showToast({ title: t('auth.toastErrorTitle'), message: t('settings.supportOpenFailed'), tone: 'error' })
@@ -48,7 +56,7 @@ export function SettingsScreen() {
       <SettingsRow label={t('settings.language')} detail={`${t('settings.interfaceLanguage')}: ${uiLocaleLabels[uiLocale]} · ${t('settings.contentDisplayLanguage')}: ${contentLocaleLabels[contentLocale]}`} icon="language" onPress={() => router.push('/settings/language')} />
     </SettingsGroup>
     <SettingsGroup title={t('settings.account')}>
-      <SettingsRow label={t('settings.accountSecurity')} icon="user-shield" onPress={() => router.push('/settings/account')} />
+      <SettingsRow label={t('settings.accountSecurity')} icon="user-shield" onPress={() => void openAccountSecurity()} />
       <SettingsRow label={t('settings.privacySettings')} icon="shield-halved" onPress={() => router.push('/settings/privacy')} />
     </SettingsGroup>
     <SettingsGroup title={t('settings.helpAndAbout')}>

@@ -266,8 +266,8 @@ export const createApiClient = ({
         method: 'POST',
         body: JSON.stringify(request),
       }),
-    getCurrentUser: (authToken: string) =>
-      fetchJson<AuthUser>('/api/v1/auth/me', { method: 'GET' }, { authToken }),
+    getCurrentUser: (authToken: string, signal?: AbortSignal) =>
+      fetchJson<AuthUser>('/api/v1/auth/me', { method: 'GET', signal }, { authToken }),
     logout: (authToken: string) =>
       fetchApiResult<{ loggedOut: true }>('/api/v1/auth/logout', { method: 'POST' }, { authToken }),
     getAuthMethods: (authToken: string) =>

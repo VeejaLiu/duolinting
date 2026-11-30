@@ -11,6 +11,7 @@ import { useStudyStore } from '@/stores/studyStore'
 export function useBootstrapStudyStore() {
   const userId = useAuthStore((state) => state.authUser?.id)
   const token = useAuthStore((state) => state.authToken)
+  const verified = useAuthStore((state) => state.sessionStatus === 'verified')
   const activityHydrated = useActivityStore((state) => state.hydrated)
   const preferencesReady = useAccountPreferencesStore((state) => state.ready)
   const dailyGoal = useAccountPreferencesStore((state) => state.dailyGoal)
@@ -73,9 +74,10 @@ export function useBootstrapStudyStore() {
   }, [userId])
 
   useEffect(() => {
-    if (!userId || !token || !activityHydrated) return
+    if (!verified || !userId || !token || !activityHydrated) return
     void useActivityStore.getState().syncFromServer(token, String(userId))
-  }, [activityHydrated, token, userId])
+    void useAccountPreferencesStore.getState().retry()
+  }, [activityHydrated, token, userId, verified])
 
   useEffect(() => {
     if (preferencesReady && userId) {

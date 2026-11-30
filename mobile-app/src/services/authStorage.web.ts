@@ -30,7 +30,18 @@ const webStorage = {
  * which breaks session restore before the platform branch even helps.
  * This file is resolved only on web, so auth persistence stays browser-safe.
  */
+const verifiedSessionKey = `${MOBILE_WEB_AUTH_TOKEN_STORAGE_KEY}.verified.v1`
+
 export const authStorage = {
+  async getVerifiedSession() {
+    return webStorage.getItem(verifiedSessionKey)
+  },
+  async setVerifiedSession(record: string) {
+    await webStorage.setItem(verifiedSessionKey, record)
+  },
+  async clearVerifiedSession() {
+    await webStorage.removeItem(verifiedSessionKey)
+  },
   async getToken() {
     return webStorage.getItem(MOBILE_WEB_AUTH_TOKEN_STORAGE_KEY)
   },

@@ -19,12 +19,14 @@ export function DeleteAccountScreen() {
   const submit = async () => {
     if (mutation.isPending) return
     if (!reauthTicket) return
+    const { authUser, authToken } = useAuthStore.getState()
+    if (!authUser) return
     setError('')
     try {
       await mutation.mutateAsync({ reauthTicket })
     } catch (failure) {
       if (failure instanceof ApiClientError && failure.status === 401) {
-        await expireSession()
+        if (useAuthStore.getState().authToken === authToken) await expireSession()
         return
       }
       if (failure instanceof ApiClientError && failure.code === 'REAUTH_REQUIRED') {
@@ -39,7 +41,7 @@ export function DeleteAccountScreen() {
     // The server has committed the deletion. Local cleanup may fail but cannot
     // turn the operation back into a password or request failure.
     setReauthTicket('')
-    await finishDeletedAccount()
+    await finishDeletedAccount(String(authUser.id))
   }
   return <SettingsScaffold title={t('settings.deleteAccount')} backTo="/settings/account">
     <Text className="rounded-[16px] bg-[#fff0eb] p-4 text-sm leading-6 text-[#9a3412]">{t('settings.deleteScopeWarning')}</Text>

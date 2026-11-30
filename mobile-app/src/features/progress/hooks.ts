@@ -1,7 +1,6 @@
 import { createEmptyStore, type StudyStore } from '@duolinting/domain'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
-import { AppState } from 'react-native'
 import { ApiClientError } from '@duolinting/api-client'
 import { apiClient } from '@/lib/apiClient'
 import { useAuthStore } from '@/stores/authStore'
@@ -11,33 +10,51 @@ import { progressStorage } from '@/services/progressStorage'
 const isUnauthorizedError = (error: unknown) =>
   error instanceof ApiClientError && error.status === 401
 
-function useProgressSyncSaveMutation() {
-  const authToken = useAuthStore((state) => state.authToken)
-  const userId = useAuthStore((state) => state.authUser?.id)
-  const expireSession = useAuthStore((state) => state.expireSession)
-  const setAccountStatus = useAuthStore((state) => state.setAccountStatus)
-  const setSyncStatus = useStudyStore((state) => state.setSyncStatus)
+type ProgressWrite = { userId: number; authToken: string; store: StudyStore }
 
+function isCurrentProgressOwner(write: ProgressWrite) {
+  const { authToken, authUser } = useAuthStore.getState()
+  return authToken === write.authToken && authUser?.id === write.userId
+}
+
+function useProgressSyncSaveMutation() {
+  const userId = useAuthStore((state) => state.authUser?.id)
+  const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (nextStore: StudyStore) => apiClient.saveProgress(nextStore, authToken),
-    onSuccess: (_response, submittedStore) => {
-      if (useAuthStore.getState().authToken !== authToken || useAuthStore.getState().authUser?.id !== userId) return
-      setSyncStatus('synced')
-      setAccountStatus('account.progressSynced')
-      if (userId) {
-        void progressStorage.saveStudyStore(String(userId), useStudyStore.getState().store, serializeStore(submittedStore)).catch(() => undefined)
+    // The API replaces a full snapshot. Send writes for each learner in order.
+    scope: { id: `study-progress:${userId}` },
+    mutationFn: async (write: ProgressWrite) => {
+      await queryClient.cancelQueries({ queryKey: ['progress', write.userId] })
+      if (!isCurrentProgressOwner(write) || useAuthStore.getState().sessionStatus !== 'verified') {
+        throw new Error('Progress write cancelled')
       }
+      return apiClient.saveProgress(write.store, write.authToken)
     },
-    onError: (error) => {
-      if (useAuthStore.getState().authToken !== authToken || useAuthStore.getState().authUser?.id !== userId) return
+    onSuccess: async (_response, write) => {
+      if (!isCurrentProgressOwner(write)) return
+      // A foreground refresh may have started while the write was in flight.
+      // Drop that response before advancing the local baseline to the saved value.
+      await queryClient.cancelQueries({ queryKey: ['progress', write.userId] })
+      if (!isCurrentProgressOwner(write)) return
+      const { store, setLastSyncedStoreSnapshot, setSyncStatus } = useStudyStore.getState()
+      const baseline = serializeStore(write.store)
+      setLastSyncedStoreSnapshot(baseline)
+      setSyncStatus(serializeStore(store) === baseline ? 'synced' : 'pending')
+      useAuthStore.getState().setAccountStatus('account.progressSynced')
+      void progressStorage.saveStudyStore(String(write.userId), store, baseline).catch(() => undefined)
+    },
+    onError: (error, write) => {
+      const auth = useAuthStore.getState()
+      if (!isCurrentProgressOwner(write)) return
       if (isUnauthorizedError(error)) {
-        setSyncStatus('local')
-        void expireSession()
+        useStudyStore.getState().setSyncStatus('local')
+        void auth.expireSession()
         return
       }
-
-      setSyncStatus('error')
-      setAccountStatus('account.cloudSaveFailed')
+      if (auth.sessionStatus !== 'verified') return
+      useStudyStore.getState().setSyncStatus('error')
+      auth.setAccountStatus('account.cloudSaveFailed')
+      void auth.restoreSession()
     },
   })
 }
@@ -47,6 +64,7 @@ const serializeStore = (store: StudyStore) => JSON.stringify(store)
 export function useRemoteProgressSync() {
   const authToken = useAuthStore((state) => state.authToken)
   const userId = useAuthStore((state) => state.authUser?.id)
+  const verified = useAuthStore((state) => state.sessionStatus === 'verified')
   const hydrated = useStudyStore((state) => state.hydrated)
   const expireSession = useAuthStore((state) => state.expireSession)
   const setAccountStatus = useAuthStore((state) => state.setAccountStatus)
@@ -58,6 +76,7 @@ export function useRemoteProgressSync() {
   )
   const store = useStudyStore((state) => state.store)
   const syncReady = useStudyStore((state) => state.syncReady)
+  const syncStatus = useStudyStore((state) => state.syncStatus)
   const lastSyncedStoreSnapshot = useStudyStore(
     (state) => state.lastSyncedStoreSnapshot,
   )
@@ -65,16 +84,19 @@ export function useRemoteProgressSync() {
   const handledRemoteRef = useRef('')
   const pendingSaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const saveMutation = useProgressSyncSaveMutation()
+  const { mutateAsync: saveProgress } = saveMutation
   const serializedStore = serializeStore(store)
 
   const progressQuery = useQuery({
     queryKey: ['progress', userId],
     queryFn: () => apiClient.getProgress(authToken),
-    enabled: Boolean(authToken && userId && hydrated),
+    enabled: Boolean(verified && authToken && userId && hydrated),
+    // A temporary progress-specific failure can outlast a healthy auth response.
+    refetchInterval: (query) => query.state.status === 'error' || syncStatus === 'error' ? 30_000 : false,
   })
 
   useEffect(() => {
-    if (!authToken || !userId || !hydrated) {
+    if (!verified || !authToken || !userId || !hydrated) {
       setSyncReady(false)
       setSyncStatus('local')
       setAccountStatus('account.localMode')
@@ -91,6 +113,7 @@ export function useRemoteProgressSync() {
 
       setSyncStatus('error')
       setAccountStatus('account.cloudLoadFailed')
+      void useAuthStore.getState().restoreSession()
       return
     }
 
@@ -98,7 +121,7 @@ export function useRemoteProgressSync() {
       return
     }
     const remoteVersion = `${userId}:${progressQuery.dataUpdatedAt}`
-    if (handledRemoteRef.current === remoteVersion) return
+    if (handledRemoteRef.current === remoteVersion && syncReady) return
     handledRemoteRef.current = remoteVersion
 
     // A local store that differs from its last confirmed cloud baseline is pending.
@@ -126,6 +149,8 @@ export function useRemoteProgressSync() {
   }, [
     authToken,
     userId,
+    verified,
+    syncReady,
     hydrated,
     serializedStore,
     lastSyncedStoreSnapshot,
@@ -142,37 +167,15 @@ export function useRemoteProgressSync() {
   ])
 
   const flushProgressToCloud = () => {
-    if (!authToken || !syncReady) {
-      return
-    }
-
-    if (pendingSaveTimeoutRef.current) {
-      clearTimeout(pendingSaveTimeoutRef.current)
-      pendingSaveTimeoutRef.current = null
-    }
-
+    if (!userId || !authToken || !syncReady) return
+    const write = { userId, authToken, store: useStudyStore.getState().store }
+    if (!isCurrentProgressOwner(write) || useAuthStore.getState().sessionStatus !== 'verified') return
     setSyncStatus('syncing')
-    const owner = userId
-    const submitted = store
-    void saveMutation.mutateAsync(submitted).then(() => {
-      if (useAuthStore.getState().authUser?.id === owner && useAuthStore.getState().authToken === authToken) {
-        setLastSyncedStoreSnapshot(serializeStore(submitted))
-      }
-    }).catch(() => undefined)
+    void saveProgress(write).catch(() => undefined)
   }
 
   useEffect(() => {
-    if (!authToken || !syncReady) return
-    const listener = AppState.addEventListener('change', (state) => {
-      if (state === 'active' && serializeStore(useStudyStore.getState().store) !== useStudyStore.getState().lastSyncedStoreSnapshot) {
-        flushProgressToCloud()
-      }
-    })
-    return () => listener.remove()
-  }, [authToken, syncReady, userId, saveMutation])
-
-  useEffect(() => {
-    if (!authToken || !syncReady) {
+    if (!verified || !authToken || !syncReady || progressQuery.isError) {
       return
     }
 
@@ -201,7 +204,7 @@ export function useRemoteProgressSync() {
         pendingSaveTimeoutRef.current = null
       }
     }
-  }, [authToken, userId, lastSyncedStoreSnapshot, saveMutation, serializedStore, syncReady])
+  }, [authToken, userId, lastSyncedStoreSnapshot, saveProgress, serializedStore, syncReady, verified, progressQuery.isError, progressQuery.dataUpdatedAt])
 
   return {
     flushProgressToCloud,
@@ -211,32 +214,15 @@ export function useRemoteProgressSync() {
 }
 
 export function useProgressSyncActions() {
-  const authToken = useAuthStore((state) => state.authToken)
-  const userId = useAuthStore((state) => state.authUser?.id)
-  const store = useStudyStore((state) => state.store)
-  const syncReady = useStudyStore((state) => state.syncReady)
-  const setSyncStatus = useStudyStore((state) => state.setSyncStatus)
-  const setLastSyncedStoreSnapshot = useStudyStore(
-    (state) => state.setLastSyncedStoreSnapshot,
-  )
   const saveMutation = useProgressSyncSaveMutation()
 
   const flushProgressToCloud = () => {
-    if (!authToken || !syncReady) {
-      return
-    }
-
-    setSyncStatus('syncing')
-    const submitted = store
-    void saveMutation.mutateAsync(submitted).then(() => {
-      if (useAuthStore.getState().authUser?.id === userId && useAuthStore.getState().authToken === authToken) {
-        setLastSyncedStoreSnapshot(serializeStore(submitted))
-      }
-    }).catch(() => undefined)
+    const { authToken, authUser, sessionStatus } = useAuthStore.getState()
+    const study = useStudyStore.getState()
+    if (!authUser || !authToken || sessionStatus !== 'verified' || !study.syncReady) return
+    study.setSyncStatus('syncing')
+    void saveMutation.mutateAsync({ userId: authUser.id, authToken, store: study.store }).catch(() => undefined)
   }
 
-  return {
-    flushProgressToCloud,
-    isSyncing: saveMutation.isPending,
-  }
+  return { flushProgressToCloud, isSyncing: saveMutation.isPending }
 }

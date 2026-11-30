@@ -81,7 +81,6 @@ export default {
   "common.retry": "Réessayer",
   "common.loading": "Chargement…",
   "common.error": "Impossible de charger. Réessayez.",
-  "account.restoring": "Restauration de votre session",
   "account.notLoggedIn": "Non connecté",
   "account.signedIn": "Connecté",
   "account.sessionExpired": "Votre session a expiré. Reconnectez-vous.",
