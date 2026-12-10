@@ -8,9 +8,6 @@ import { useLanguage } from '@/i18n/LanguageProvider'
 import { openExternalLink } from '@/lib/openExternalLink'
 
 const contributionEmail = process.env.EXPO_PUBLIC_CONTRIBUTION_EMAIL || 'contact@hezeyingtao.com'
-const wechatId = '[removed]'
-const discordId = '[removed]'
-const qqId = '[removed]'
 
 export default function ContributeScreen() {
   const router = useRouter()
@@ -136,45 +133,6 @@ export default function ContributeScreen() {
             <FontAwesome6 color="#ffffff" name="envelope" size={18} />
             <Text className="ml-2 text-base font-black text-on-brand">{t('contribute.contact')}</Text>
           </Pressable>
-          <Text className="mt-6 text-center text-base font-black text-text-primary">{t('contribute.otherContacts')}</Text>
-          <View className="mt-3 overflow-hidden rounded-[22px] border-2 border-b-[5px] border-[#e4eef8] border-b-[#d7e4ef] bg-white px-4">
-            <View className="flex-row items-center border-b-2 border-[#edf2f7] py-4">
-              <View className="h-12 w-12 items-center justify-center rounded-[15px] bg-[#07c160]">
-                <FontAwesome6 color="#ffffff" name="weixin" size={22} />
-              </View>
-              <View className="ml-3 flex-1">
-                <Text className="text-base font-black text-text-primary">{t('contribute.wechat')}</Text>
-                <Text className="mt-1 font-mono text-sm font-bold text-text-secondary" selectable>{wechatId}</Text>
-              </View>
-              <FontAwesome6 color="#8191a6" name="copy" size={16} />
-            </View>
-            <Pressable
-              className="flex-row items-center border-b-2 border-[#edf2f7] py-4 active:bg-[#f7fbff]"
-              onPress={() => void openExternalLink(`https://discord.com/users/${discordId}`)}
-            >
-              <View className="h-12 w-12 items-center justify-center rounded-[15px] bg-[#5865f2]">
-                <FontAwesome6 color="#ffffff" name="discord" size={22} />
-              </View>
-              <View className="ml-3 flex-1">
-                <Text className="text-base font-black text-text-primary">Discord</Text>
-                <Text className="mt-1 font-mono text-sm font-bold text-text-secondary" selectable>{discordId}</Text>
-              </View>
-              <View className="rounded-[12px] bg-[#edf7ff] p-2.5">
-                <FontAwesome6 color="#1cb0f6" name="arrow-up-right-from-square" size={14} />
-              </View>
-            </Pressable>
-            <View className="flex-row items-center py-4">
-              <View className="h-12 w-12 items-center justify-center rounded-[15px] bg-[#12b7f5]">
-                <FontAwesome6 color="#ffffff" name="qq" size={22} />
-              </View>
-              <View className="ml-3 flex-1">
-                <Text className="text-base font-black text-text-primary">QQ</Text>
-                <Text className="mt-1 font-mono text-sm font-bold text-text-secondary" selectable>{qqId}</Text>
-              </View>
-              <FontAwesome6 color="#8191a6" name="copy" size={16} />
-            </View>
-          </View>
-          <Text className="mt-2 text-center text-xs font-bold text-text-secondary">{t('contribute.copyHint')}</Text>
           <Text className="mx-3 mt-4 text-center text-xs font-bold leading-5 text-text-secondary">{t('contribute.note')}</Text>
         </AppScrollView>
       </View>

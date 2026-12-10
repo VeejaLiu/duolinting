@@ -25,7 +25,7 @@ VS Code 可直接运行 `Dev: Official Site`。该任务会选择 Node.js 22.13.
 | 本地 Test | `.env.development.local` | `http://127.0.0.1:8101` | `npm run dev` 启动时 |
 | 本地生产构建验证 | `.env.production.local` | `https://app.duolinting.cn` | `npm run build` / `npm run start` 时 |
 | 新环境模板 | `.env.example` | `https://your-learner-app.example.com` | 复制并填入环境地址后 |
-| Docker 线上构建 | 主项目服务器 `.env` 中的 `OFFICIAL_SITE_LEARNER_APP_URL` | `https://app.duolinting.cn` | Docker image 构建时 |
+| Docker 构建 | 构建参数 `VITE_LEARNER_APP_URL` | 部署者配置的公开学习端地址 | 镜像构建时 |
 
 `.env.development.local` 和 `.env.production.local` 被 Git 忽略，方便每台开发机维护不同的地址；`.env.example` 会提交到版本库作为字段模板。
 
@@ -45,6 +45,10 @@ npm test
 ```
 
 `npm run build` 会同时生成 `dist/standalone`。Docker 镜像会基于该产物补齐 vinext 所需的 React 运行时，形成最小的 Node.js 服务镜像。
+
+## Docker
+
+使用 [Dockerfile](Dockerfile) 构建官网容器。容器监听 3000 端口，学习端的公开 HTTPS 地址通过构建参数 `VITE_LEARNER_APP_URL` 配置。
 
 ## SEO 与搜索引擎收录
 

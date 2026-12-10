@@ -12,7 +12,7 @@
 
 ## 灵感与致敬
 
-多邻听的诞生受到了 [YouZack](https://www.youzack.com/) 的启发。在征询并获得 YouZack 作者杨中科老师的许可后，我们基于自己的学习需求开始了这个独立实现，以此向 YouZack 在英语学习与精听实践上的探索致敬。。
+多邻听的诞生受到了 [YouZack](https://www.youzack.com/) 的启发。在征询并获得 YouZack 作者杨中科老师的许可后，我们基于自己的学习需求开始了这个独立实现，以此向 YouZack 在英语学习与精听实践上的探索致敬。
 
 我们希望延续那种重视真实语料、反复聆听和主动理解的学习精神，再用开源方式打造一套可自由部署、制作内容并持续扩展的听力学习工具。项目不会抓取或复制 YouZack 整理的配套字幕；课程、字幕及其他内容应由使用者自行制作或通过合法来源取得。
 
@@ -145,7 +145,7 @@ npm ci
 npm run dev
 ```
 
-也可以使用 VS Code 的 `Dev: Official Site` 任务启动；它会使用官网固定的 Node.js 22.13.1。官网的本地 Test、生产构建、线上学习端跳转地址、Docker 镜像和线上部署规则见 [official-site/README.md](official-site/README.md)。
+也可以使用 VS Code 的 `Dev: Official Site` 任务启动；它会使用官网固定的 Node.js 22.13.1。官网的本地 Test、生产构建、线上学习端跳转地址和 Docker 镜像配置见 [official-site/README.md](official-site/README.md)。
 
 ## 内容是如何进入学习端的？
 

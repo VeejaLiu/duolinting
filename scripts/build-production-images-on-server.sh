@@ -8,13 +8,12 @@ set -euo pipefail
 usage() {
   cat <<'EOF'
 Usage:
-  DEPLOY_HOST=<ssh-host> npm run deploy:build-server -- <service> [<service> ...]
+  DEPLOY_HOST=<ssh-host> DEPLOY_REMOTE_DIR=<absolute-path> npm run deploy:build-server -- <service> [<service> ...]
 
 Services:
   backend web-app admin mobile-app official-site
 
 Optional environment variables:
-  DEPLOY_REMOTE_DIR=/srv/example-app  Server checkout directory.
   MIN_FREE_GIB=6                              Minimum free disk before building.
   BUILDKIT_BUILDER=duolinting-buildkit        Dedicated docker-container builder.
   BUILDKIT_MEMORY_LIMIT=1280m                 Memory limit for the builder.
@@ -41,12 +40,12 @@ if [[ "$#" -eq 0 ]]; then
 fi
 
 if [[ -z "${DEPLOY_HOST:-}" ]]; then
-  printf 'DEPLOY_HOST is required, for example: DEPLOY_HOST=deployment-host\n' >&2
+  printf 'Set DEPLOY_HOST to the deployment SSH destination.\n' >&2
   exit 2
 fi
 
 root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-remote_dir="${DEPLOY_REMOTE_DIR:-/srv/example-app}"
+remote_dir="${DEPLOY_REMOTE_DIR:?Set DEPLOY_REMOTE_DIR to the absolute server checkout path}"
 min_free_gib="${MIN_FREE_GIB:-6}"
 buildkit_builder="${BUILDKIT_BUILDER:-duolinting-buildkit}"
 buildkit_memory_limit="${BUILDKIT_MEMORY_LIMIT:-1280m}"

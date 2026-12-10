@@ -8,13 +8,13 @@ set -euo pipefail
 usage() {
   cat <<'EOF'
 Usage:
-  DEPLOY_HOST=<ssh-host> npm run deploy:sync-sources -- <scope> [<scope> ...]
+  DEPLOY_HOST=<ssh-host> DEPLOY_REMOTE_DIR=<absolute-path> npm run deploy:sync-sources -- <scope> [<scope> ...]
 
 Scopes:
   release       All Git-tracked project source required for server-side builds.
 
 Examples:
-  DEPLOY_HOST=deployment-host npm run deploy:sync-sources -- release
+  DEPLOY_HOST=<ssh-host> DEPLOY_REMOTE_DIR=<absolute-path> npm run deploy:sync-sources -- release
 
 This command never scans or transfers untracked files. In particular it omits
 node_modules, dist, temp, caches, nested .git directories, and all .env files.
@@ -38,12 +38,12 @@ if [[ "$#" -eq 0 ]]; then
 fi
 
 if [[ -z "${DEPLOY_HOST:-}" ]]; then
-  printf 'DEPLOY_HOST is required, for example: DEPLOY_HOST=deployment-host\n' >&2
+  printf 'Set DEPLOY_HOST to the deployment SSH destination.\n' >&2
   exit 2
 fi
 
 root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-remote_dir="${DEPLOY_REMOTE_DIR:-/srv/example-app}"
+remote_dir="${DEPLOY_REMOTE_DIR:?Set DEPLOY_REMOTE_DIR to the absolute server checkout path}"
 cd "$root_dir"
 
 sync_tracked() {

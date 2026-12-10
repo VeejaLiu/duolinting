@@ -257,6 +257,17 @@ Database and Admin labels stay precise.
 - Keep learner-facing UI playful; keep Admin professional and operational.
 - Database schema changes belong in explicit SQL under `infra/mysql/migrations`.
 
+## Deployment
+
+- Do not push changes to the server on every edit — only deploy when the user
+  explicitly asks in the current conversation.
+- Production hosts, addresses, credentials, database names, and operational
+  deployment steps are private. Keep them only in the ignored local runbook
+  `temp/deployment-runbook.local.md`; do not copy them into tracked files,
+  commits, logs, or chat output.
+- When deployment is explicitly requested, read that local runbook first and
+  follow its service order. If it is unavailable, stop and ask the project
+  owner instead of inferring production details.
 ## Security Considerations
 
 - Secrets live in `.env` / `backend/.env` (not committed; `.env.example` is the

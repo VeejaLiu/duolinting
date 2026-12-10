@@ -38,4 +38,3 @@ MEDIA_PUBLIC_BASE_URL=https://<学习站域名>/media
 
 验证时查看媒体响应的 `CF-Cache-Status`：首次正常为 `MISS`，再次请求同一对象应为
 `HIT`。同时确认响应保留 `Accept-Ranges` 和 `Content-Range`。
-
